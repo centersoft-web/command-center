@@ -1,6 +1,6 @@
 # Command Center
 
-O **Command Center** é uma central administrativa modular criada em HTML, CSS e JavaScript. O projeto reúne ferramentas financeiras, imobiliárias, patrimoniais e administrativas em uma interface única, com funcionamento local no navegador.
+O **Command Center** é uma central administrativa modular criada em HTML, CSS e JavaScript. O projeto reúne ferramentas financeiras, imobiliárias, patrimoniais e administrativas em uma interface única, com funcionamento local no navegador..
 
 ## Demonstração
 
