@@ -314,6 +314,16 @@
             main { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
             header, .no-print-container { display: none !important; }
         }
+
+          /* ===== Dashboard executivo integrado ===== */
+          .dash-status-dot { width:.65rem; height:.65rem; border-radius:999px; display:inline-block; flex:0 0 auto; }
+          .dash-alert-item { display:flex; align-items:flex-start; gap:.6rem; padding:.65rem .75rem; border-radius:.65rem; background:#fff; border:1px solid #fde68a; }
+          .dash-table th { font-size:.65rem; text-transform:uppercase; letter-spacing:.04em; color:#64748b; background:#f8fafc; }
+          .dash-table th, .dash-table td { padding:.65rem .75rem; border-bottom:1px solid #e2e8f0; }
+          .dash-score { display:inline-flex; min-width:3.2rem; justify-content:center; padding:.2rem .5rem; border-radius:999px; font-weight:800; font-size:.7rem; }
+          .dash-score-ok { background:#dcfce7; color:#166534; }
+          .dash-score-warn { background:#fef3c7; color:#92400e; }
+          .dash-score-risk { background:#fee2e2; color:#991b1b; }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col justify-between">
@@ -336,11 +346,6 @@
                 </div>
             </div>
 
-            <!-- Card Acumulado Anual -->
-            <div class="bg-slate-800/80 px-4 py-2 rounded-xl border border-slate-700 text-right w-full sm:w-auto flex flex-row sm:flex-col justify-between items-center sm:items-end">
-                <span class="text-[10px] uppercase font-semibold text-slate-300 tracking-wider">TOTAL ACUMULADO <span id="label-year-badge"></span></span>
-                <span id="grand-annual-total" class="text-lg sm:text-2xl font-black text-emerald-400 tracking-tight">R$ 0,00</span>
-            </div>
         </div>
     </header>
 
@@ -406,6 +411,69 @@
                 </div>
 
             </div>
+
+
+              <!-- Dashboard Executivo Integrado -->
+              <section id="dashboard-executivo" class="space-y-4" aria-label="Dashboard executivo">
+                  <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+                      <div>
+                          <p class="text-[10px] uppercase tracking-[0.18em] font-bold text-brand-600">Visão gerencial</p>
+                          <h2 class="text-xl font-black text-slate-900">Dashboard Executivo</h2>
+                          <p class="text-xs text-slate-500 mt-1">Indicadores calculados com os registros salvos neste navegador.</p>
+                      </div>
+                      <button type="button" onclick="alternarRentabilidade()" class="inline-flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold px-4 py-2.5 rounded-lg transition shadow-sm">
+                          <i class="fa-solid fa-chart-column"></i> Ver rentabilidade anual
+                      </button>
+                  </div>
+
+                  <div class="grid grid-cols-2 lg:grid-cols-5 gap-2">
+                      <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">
+                          <span class="block text-[9px] uppercase font-bold text-emerald-700 tracking-wider">Recebido no mês</span>
+                          <b id="dash-recebido-mes" class="block text-base sm:text-lg font-black text-emerald-800 mt-1">R$ 0,00</b>
+                      </div>
+                      <div class="bg-sky-50 border border-sky-200 rounded-xl p-2.5">
+                          <span id="dash-label-acumulado" class="block text-[9px] uppercase font-bold text-sky-700 tracking-wider">Acumulado até o mês</span>
+                          <b id="dash-recebido-ano" class="block text-base sm:text-lg font-black text-sky-800 mt-1">R$ 0,00</b>
+                      </div>
+                      <div class="bg-violet-50 border border-violet-200 rounded-xl p-2.5">
+                          <span class="block text-[9px] uppercase font-bold text-violet-700 tracking-wider">Unidades no ano</span>
+                          <b id="dash-unidades" class="block text-base sm:text-lg font-black text-violet-800 mt-1">0</b>
+                      </div>
+                      <div class="bg-rose-50 border border-rose-200 rounded-xl p-2.5">
+                          <span class="block text-[9px] uppercase font-bold text-rose-700 tracking-wider">Pendências no mês</span>
+                          <b id="dash-pendencias" class="block text-base sm:text-lg font-black text-rose-800 mt-1">0</b>
+                      </div>
+                      <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5">
+                          <span class="block text-[9px] uppercase font-bold text-amber-700 tracking-wider">Reajustes no mês</span>
+                          <b id="dash-reajustes" class="block text-base sm:text-lg font-black text-amber-800 mt-1">0</b>
+                      </div>
+                  </div>
+
+                  <div id="dash-alertas-box" class="bg-amber-50 border border-amber-200 rounded-xl p-3">
+                      <div class="flex items-center gap-2 mb-2">
+                          <i class="fa-solid fa-bell text-amber-600"></i>
+                          <h3 class="font-extrabold text-sm text-slate-900">Central de alertas</h3>
+                      </div>
+                      <div id="dash-alertas" class="grid grid-cols-1 lg:grid-cols-2 gap-2" aria-live="polite"></div>
+                  </div>
+
+                  <div id="rentabilidade-painel" class="hidden bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+                      <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between gap-3">
+                          <div>
+                              <h3 class="font-extrabold text-sm">Rentabilidade anual por unidade</h3>
+                              <p class="text-[10px] text-slate-300 mt-0.5">Valores separados por imóvel e inquilino, com IR retido e regularidade dos pagamentos.</p>
+                          </div>
+                          <button type="button" onclick="alternarRentabilidade(false)" class="w-8 h-8 rounded-lg hover:bg-white/10" aria-label="Fechar rentabilidade">&times;</button>
+                      </div>
+                      <div class="overflow-x-auto">
+                          <table class="dash-table w-full text-xs text-left">
+                              <thead><tr><th>Unidade</th><th>Inquilino</th><th class="text-right">Receita anual</th><th class="text-right">IR retido</th><th class="text-center">Meses registrados</th><th class="text-center">Regularidade</th></tr></thead>
+                              <tbody id="rentabilidade-corpo"></tbody>
+                              <tfoot><tr class="font-black bg-slate-50"><td colspan="2">Total</td><td id="rentabilidade-total" class="text-right">R$ 0,00</td><td id="rentabilidade-ir-total" class="text-right">R$ 0,00</td><td colspan="2"></td></tr></tfoot>
+                          </table>
+                      </div>
+                  </div>
+              </section>
 
             <!-- Painel de Controles e Ações -->
             <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-4">
@@ -816,6 +884,10 @@
                     <button class="btn-demo-row border border-emerald-700 text-emerald-800 hover:bg-emerald-700 hover:text-white py-1 px-1.5 rounded text-[10px] font-bold uppercase transition w-full text-center" onclick="abrirWhatsAppCobrancaCondominio(this.closest('tr').rowIndex - 1)"><i class="fa-brands fa-whatsapp"></i> Cobrança / Condomínio</button>
                     <button class="btn-demo-row border border-violet-500 text-violet-700 hover:bg-violet-500 hover:text-white py-1 px-1.5 rounded text-[10px] font-bold uppercase transition w-full text-center" onclick="abrirGmailAgradecimentoCondominio(this.closest('tr').rowIndex - 1)"><i class="fa-solid fa-envelope-circle-check"></i> Agradecer Condomínio</button>
                     <button class="btn-demo-row border border-emerald-500 text-emerald-700 hover:bg-emerald-500 hover:text-white py-1 px-1.5 rounded text-[10px] font-bold uppercase transition w-full text-center" onclick="abrirWhatsAppAgradecimentoCondominio(this.closest('tr').rowIndex - 1)"><i class="fa-brands fa-whatsapp"></i> Agradecer Condomínio</button>
+                    <button class="btn-demo-row border border-blue-900 text-blue-900 hover:bg-blue-900 hover:text-white py-1 px-1.5 rounded text-[10px] font-bold uppercase transition w-full text-center" onclick="abrirGmailQuitacaoAnual(this.closest('tr').rowIndex - 1, 'IPTU')"><i class="fa-solid fa-envelope-circle-check"></i> Quitação Anual IPTU</button>
+                    <button class="btn-demo-row border border-green-800 text-green-800 hover:bg-green-800 hover:text-white py-1 px-1.5 rounded text-[10px] font-bold uppercase transition w-full text-center" onclick="abrirWhatsAppQuitacaoAnual(this.closest('tr').rowIndex - 1, 'IPTU')"><i class="fa-brands fa-whatsapp"></i> Quitação Anual IPTU</button>
+                    <button class="btn-demo-row border border-purple-800 text-purple-800 hover:bg-purple-800 hover:text-white py-1 px-1.5 rounded text-[10px] font-bold uppercase transition w-full text-center" onclick="abrirGmailQuitacaoAnual(this.closest('tr').rowIndex - 1, 'condomínio')"><i class="fa-solid fa-envelope-circle-check"></i> Quitação Anual Cond.</button>
+                    <button class="btn-demo-row border border-teal-800 text-teal-800 hover:bg-teal-800 hover:text-white py-1 px-1.5 rounded text-[10px] font-bold uppercase transition w-full text-center" onclick="abrirWhatsAppQuitacaoAnual(this.closest('tr').rowIndex - 1, 'condomínio')"><i class="fa-brands fa-whatsapp"></i> Quitação Anual Cond.</button>
                     <button class="btn-demo-row border border-purple-600 text-purple-700 hover:bg-purple-600 hover:text-white py-1 px-1.5 rounded text-[10px] font-bold uppercase transition w-full text-center" onclick="gerarExtratoIndividual(this.closest('tr').rowIndex - 1)">Extrato Anual</button>
                 </div>
             </td>`;
@@ -874,7 +946,8 @@
             simpl: row.querySelector('.in-simpl').value, encpj: row.querySelector('.in-encpj').value
         }));
         localStorage.setItem(`data_${currentYear}_mes_${currentMonthIdx}`, JSON.stringify(data));
-        updateAnnualTotal(); 
+        updateAnnualTotal();
+        if (typeof atualizarDashboardExecutivo === 'function') atualizarDashboardExecutivo();
         if(verbose) alert("Dados salvos com sucesso!");
     }
 
@@ -891,6 +964,7 @@
         }
         if(tbody.children.length === 0) for(let i=0; i < 5; i++) addRow();
         recalcMes();
+        if (typeof atualizarDashboardExecutivo === 'function') atualizarDashboardExecutivo();
     }
 
     function switchMonth(idx) { 
@@ -908,22 +982,42 @@
 
     function changeYear() { saveData(false); currentYear = document.getElementById('current-year-select').value; localStorage.setItem('selected_year', currentYear); loadMonthData(currentMonthIdx); updateAnnualTotal(); }
     function saveLocador() { localStorage.setItem('locador_nome', document.getElementById('locador-nome').value); }
-    function updateAnnualTotal() { let t = 0; for(let i=0; i<12; i++){ JSON.parse(localStorage.getItem(`data_${currentYear}_mes_${i}`)||'[]').forEach(x => t += x.recebido !== undefined ? parseBR(x.recebido) : (parseBR(x.v) + parseBR(x.e) - parseBR(x.ir))); } document.getElementById('grand-annual-total').innerText = t.toLocaleString('pt-BR', {style:'currency', currency:'BRL'}); document.getElementById('label-year-badge').innerText = currentYear; }
+    function updateAnnualTotal() {
+        let t = 0;
+        for(let i=0; i<12; i++) {
+            JSON.parse(localStorage.getItem(`data_${currentYear}_mes_${i}`) || '[]').forEach(x =>
+                t += x.recebido !== undefined ? parseBR(x.recebido) : (parseBR(x.v) + parseBR(x.e) - parseBR(x.ir))
+            );
+        }
+        const totalHeader = document.getElementById('grand-annual-total');
+        const anoHeader = document.getElementById('label-year-badge');
+        if (totalHeader) totalHeader.innerText = t.toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
+        if (anoHeader) anoHeader.innerText = currentYear;
+    }
     
-    function copyFromPreviousMonth() { 
-        if(currentMonthIdx === 0) return alert("Não há mês anterior."); 
-        const prev = localStorage.getItem(`data_${currentYear}_mes_${currentMonthIdx - 1}`); 
-        if(prev) { 
-            const tbody = document.getElementById('rent-rows'); 
-            tbody.innerHTML = ''; 
-            JSON.parse(prev).forEach((d) => { 
-                const row = criarLinha();
-                preencherLinha(row, d, true);
-                tbody.appendChild(row); 
-            }); 
-            recalcMes();
-            saveData(false); 
-        } 
+    function copyFromPreviousMonth() {
+        const anoAtualNumero = parseInt(currentYear, 10);
+        const mesOrigem = currentMonthIdx === 0 ? 11 : currentMonthIdx - 1;
+        const anoOrigem = currentMonthIdx === 0 ? anoAtualNumero - 1 : anoAtualNumero;
+        const chaveOrigem = `data_${anoOrigem}_mes_${mesOrigem}`;
+        const prev = localStorage.getItem(chaveOrigem);
+
+        if (!prev) {
+            return alert(`Não há dados em ${meses[mesOrigem]} de ${anoOrigem} para copiar.`);
+        }
+
+        const dadosAnteriores = JSON.parse(prev);
+        const tbody = document.getElementById('rent-rows');
+        tbody.innerHTML = '';
+
+        dadosAnteriores.forEach((d) => {
+            const row = criarLinha();
+            preencherLinha(row, d, true);
+            tbody.appendChild(row);
+        });
+
+        recalcMes();
+        saveData(false);
     }
 
     function clearCurrentMonth() { if(confirm(`Limpar ${meses[currentMonthIdx]}?`)) { localStorage.removeItem(`data_${currentYear}_mes_${currentMonthIdx}`); loadMonthData(currentMonthIdx); updateAnnualTotal(); } }
@@ -1120,6 +1214,40 @@
     function abrirWhatsAppAgradecimentoIPTU(rowIdx) { abrirWhatsAppAgradecimentoEspecifico(rowIdx, 'IPTU'); }
     function abrirGmailAgradecimentoCondominio(rowIdx) { abrirGmailAgradecimentoEspecifico(rowIdx, 'condomínio'); }
     function abrirWhatsAppAgradecimentoCondominio(rowIdx) { abrirWhatsAppAgradecimentoEspecifico(rowIdx, 'condomínio'); }
+
+
+    function montarMensagemQuitacaoAnual(dados, tipo, canal = 'gmail') {
+        const abertura = canal === 'whatsapp'
+            ? `🙋🏻‍♂️Olá ${dados.nome}, ${dados.saudacao} 🍀`
+            : `${dados.nome}, ${dados.saudacao} 🍀`;
+        return `${abertura}\n\n` +
+            `Agradeço pelo cumprimento das obrigações referentes ao ${tipo} durante o ano de ${currentYear}.\n\n` +
+            `Unidade: ${dados.unidade}\nAno de referência: ${currentYear}\n\n` +
+            `Informo que os pagamentos do ${tipo} referentes ao ano de ${currentYear} encontram-se quitados e registrados.\n\n` +
+            `Este comunicado confirma a regularidade anual dessa obrigação para a unidade indicada.\n\n` +
+            `Obrigado Sempre !!✨🙌`;
+    }
+
+    function abrirGmailQuitacaoAnual(rowIdx, tipo) {
+        const dados = dadosAgradecimentoAtual(rowIdx, true);
+        if (!dados) return;
+        const assunto = `Termo de quitação anual de ${tipo} - ${currentYear} - ${dados.unidade}`;
+        const corpo = montarMensagemQuitacaoAnual(dados, tipo, 'gmail');
+        const urlGmail = 'https://mail.google.com/mail/?view=cm&fs=1' +
+            '&to=' + encodeURIComponent(dados.destinatarios) +
+            '&su=' + encodeURIComponent(assunto) +
+            '&body=' + encodeURIComponent(corpo);
+        const janela = window.open(urlGmail, '_blank');
+        if (!janela) alert('O navegador bloqueou a abertura do Gmail. Permita pop-ups para este arquivo.');
+    }
+
+    function abrirWhatsAppQuitacaoAnual(rowIdx, tipo) {
+        const dados = dadosAgradecimentoAtual(rowIdx, false);
+        if (!dados) return;
+        document.getElementById('whatsapp-popup-titulo').textContent = `Quitação anual de ${tipo} - ${currentYear}`;
+        document.getElementById('whatsapp-texto').value = montarMensagemQuitacaoAnual(dados, tipo, 'whatsapp');
+        document.getElementById('whatsapp-popup').classList.add('ativo');
+    }
     function abrirGmailAgradecimentoAluguelAtual(rowIdx) { abrirGmailAgradecimentoEspecifico(rowIdx, 'aluguel'); }
     function abrirWhatsAppAgradecimentoAluguelAtual(rowIdx) { abrirWhatsAppAgradecimentoEspecifico(rowIdx, 'aluguel'); }
     function dadosCobrancaIPTU(rowIdx, exigirEmail = false) {
@@ -1518,7 +1646,154 @@
         html += `</tbody></table><p style="text-align:right; font-weight:bold; font-size: 12pt; border-top: 2px solid #000; padding-top:10px;">TOTAL GERAL: ${totalGeral.toLocaleString('pt-BR', {style:'currency', currency:'BRL'})}</p><p style="text-align:right; font-weight:bold; font-size: 12pt;">TOTAL IR RETIDO NA FONTE: ${totalIRGeral.toLocaleString('pt-BR', {style:'currency', currency:'BRL'})}</p></div>`;
         area.innerHTML = html; window.print();
     }
-    window.onload = init;
+
+      /* ===== Dashboard executivo, alertas e rentabilidade ===== */
+      function valorRecebidoRegistro(r) {
+          return r && r.recebido !== undefined
+              ? parseBR(r.recebido)
+              : parseBR(r && r.v) + parseBR(r && r.e) - parseBR(r && r.ir);
+      }
+      function dadosMesSalvos(idx) {
+          try { return JSON.parse(localStorage.getItem(`data_${currentYear}_mes_${idx}`) || '[]'); }
+          catch (e) { return []; }
+      }
+      function textoReajusteEhDoMes(texto, idx) {
+          const normalizar = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+          const alvo = normalizar(meses[idx]);
+          const curto = alvo.slice(0, 3);
+          const valor = normalizar(texto);
+          return !!valor && (valor === alvo || valor === curto || valor.startsWith(alvo) || valor.startsWith(curto));
+      }
+      function registrosAtuaisDoDOM() {
+          return Array.from(document.querySelectorAll('#rent-rows tr')).map(row => ({
+              n: row.querySelector('.in-name')?.value || '',
+              unidade: row.querySelector('.in-unidade')?.value || '',
+              d: row.querySelector('.in-date')?.value || '',
+              r: row.querySelector('.in-reajuste')?.value || '',
+              v: row.querySelector('.in-val')?.value || '',
+              e: row.querySelector('.in-extra')?.value || '',
+              ir: row.querySelector('.in-ir')?.value || '',
+              recebido: row.querySelector('.in-recebido')?.value || ''
+          }));
+      }
+      function atualizarDashboardExecutivo() {
+          const atual = registrosAtuaisDoDOM();
+          let recebidoMes = 0, recebidoAno = 0;
+          const unidades = new Set();
+          const pendencias = [];
+          const reajustes = [];
+
+          atual.forEach(r => {
+              const valor = valorRecebidoRegistro(r);
+              recebidoMes += valor;
+              if ((r.n || r.unidade) && parseBR(r.v) > 0 && !r.d) pendencias.push(r);
+              if ((r.n || r.unidade) && textoReajusteEhDoMes(r.r, currentMonthIdx)) reajustes.push(r);
+          });
+
+          for (let m = 0; m <= currentMonthIdx; m++) {
+              const lista = m === currentMonthIdx ? atual : dadosMesSalvos(m);
+              lista.forEach(r => {
+                  recebidoAno += valorRecebidoRegistro(r);
+                  if (r.unidade && r.unidade.trim()) unidades.add(r.unidade.trim().toUpperCase());
+              });
+          }
+
+          const setTxt = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+          const rotuloMes = document.querySelector('#dash-recebido-mes')?.previousElementSibling;
+          if (rotuloMes) rotuloMes.textContent = `Recebido em ${meses[currentMonthIdx]}`;
+          setTxt('dash-label-acumulado', `Acumulado até ${meses[currentMonthIdx]}`);
+          setTxt('dash-recebido-mes', brl(recebidoMes));
+          setTxt('dash-recebido-ano', brl(recebidoAno));
+          setTxt('dash-unidades', String(unidades.size));
+          setTxt('dash-pendencias', String(pendencias.length));
+          setTxt('dash-reajustes', String(reajustes.length));
+
+          const alertas = document.getElementById('dash-alertas');
+          if (alertas) {
+              const itens = [];
+              pendencias.slice(0, 6).forEach(r => itens.push({
+                  cor: 'bg-rose-500', icone: 'fa-clock',
+                  texto: `Pagamento ainda sem data registrada: ${r.unidade || r.n}.`
+              }));
+              reajustes.slice(0, 6).forEach(r => itens.push({
+                  cor: 'bg-amber-500', icone: 'fa-arrow-trend-up',
+                  texto: `Reajuste indicado para ${meses[currentMonthIdx]}: ${r.unidade || r.n}.`
+              }));
+              alertas.innerHTML = itens.length
+                  ? itens.map(i => `<div class="dash-alert-item"><span class="dash-status-dot ${i.cor} mt-1"></span><div class="text-xs text-slate-700"><i class="fa-solid ${i.icone} mr-1 text-slate-400"></i>${i.texto}</div></div>`).join('')
+                  : '<div class="dash-alert-item lg:col-span-2"><span class="dash-status-dot bg-emerald-500 mt-1"></span><div class="text-xs text-slate-700">Nenhuma pendência ou reajuste identificado no mês atual.</div></div>';
+          }
+          gerarRentabilidadeAnual();
+      }
+      function gerarRentabilidadeAnual() {
+          const mapa = new Map();
+          for (let m = 0; m < 12; m++) {
+              const lista = m === currentMonthIdx ? registrosAtuaisDoDOM() : dadosMesSalvos(m);
+              lista.forEach(r => {
+                  const normalizarChave = valor => String(valor || '')
+                      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                      .trim().replace(/\s+/g, ' ').toUpperCase();
+                  const unidadeChave = normalizarChave(r.unidade);
+                  const inquilinoChave = normalizarChave(r.n);
+                  const receitaRegistro = valorRecebidoRegistro(r);
+                  const irRegistro = parseBR(r.ir);
+
+                  // Ignora linhas vazias ou sem vínculo real no ano selecionado.
+                  // Elas podem existir como linhas de preenchimento, mas não devem aparecer no dashboard.
+                  if (!unidadeChave || !inquilinoChave) return;
+                  if (receitaRegistro === 0 && irRegistro === 0 && !r.d) return;
+
+                  // A consolidação usa a combinação imóvel + inquilino. Assim, uma troca
+                  // de ocupante cria uma nova linha sem perder o histórico do ocupante anterior.
+                  const chave = `${unidadeChave}||${inquilinoChave}`;
+                  if (!mapa.has(chave)) mapa.set(chave, { unidade: r.unidade.trim(), nome: r.n.trim(), receita: 0, ir: 0, meses: 0, pagos: 0 });
+                  const item = mapa.get(chave);
+                  item.receita += receitaRegistro;
+                  item.ir += irRegistro;
+                  if (parseBR(r.v) > 0 || receitaRegistro !== 0) {
+                      item.meses++;
+                      if (r.d) item.pagos++;
+                  }
+                  if (r.n && r.n.trim()) item.nome = r.n.trim();
+                  if (r.unidade && r.unidade.trim()) item.unidade = r.unidade.trim();
+              });
+          }
+          const itens = [...mapa.values()].sort((a,b) => b.receita - a.receita);
+          const corpo = document.getElementById('rentabilidade-corpo');
+          let total = 0, totalIR = 0;
+          if (corpo) {
+              corpo.innerHTML = itens.length ? itens.map(i => {
+                  total += i.receita; totalIR += i.ir;
+                  const reg = i.meses ? Math.round(i.pagos / i.meses * 100) : 0;
+                  const classe = reg >= 90 ? 'dash-score-ok' : reg >= 70 ? 'dash-score-warn' : 'dash-score-risk';
+                  return `<tr><td class="font-bold text-slate-900">${i.unidade}</td><td>${i.nome || '—'}</td><td class="text-right font-bold">${brl(i.receita)}</td><td class="text-right">${brl(i.ir)}</td><td class="text-center">${i.meses}</td><td class="text-center"><span class="dash-score ${classe}" title="Percentual de meses com data de pagamento registrada">${reg}%</span></td></tr>`;
+              }).join('') : '<tr><td colspan="6" class="text-center text-slate-500 py-6">Ainda não há unidades com valores registrados neste ano.</td></tr>';
+          }
+          const t = document.getElementById('rentabilidade-total'); if (t) t.textContent = brl(total);
+          const ti = document.getElementById('rentabilidade-ir-total'); if (ti) ti.textContent = brl(totalIR);
+      }
+      function alternarRentabilidade(forcar) {
+          const painel = document.getElementById('rentabilidade-painel');
+          if (!painel) return;
+          const abrir = typeof forcar === 'boolean' ? forcar : painel.classList.contains('hidden');
+          painel.classList.toggle('hidden', !abrir);
+          if (abrir) {
+              gerarRentabilidadeAnual();
+              // Posiciona o painel logo abaixo do cabeçalho e do bloco fixo
+              // (locador, meses de referência e botões), sem esconder o título.
+              requestAnimationFrame(() => {
+                  const cabecalho = document.querySelector('header');
+                  const topoFixo = document.getElementById('topo-fixo');
+                  const margem = 12;
+                  const alturaFixa = (cabecalho ? cabecalho.offsetHeight : 0) +
+                      (topoFixo ? topoFixo.offsetHeight : 0) + margem;
+                  const destino = painel.getBoundingClientRect().top + window.pageYOffset - alturaFixa;
+                  window.scrollTo({ top: Math.max(0, destino), behavior: 'smooth' });
+              });
+          }
+      }
+
+    window.onload = function() { init(); atualizarDashboardExecutivo(); };
 </script>
 </body>
 </html>
