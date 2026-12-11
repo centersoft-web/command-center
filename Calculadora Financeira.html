@@ -659,7 +659,8 @@
           ><button data-tab="discount">Descontos</button
           ><button data-tab="goal">Meta de economia</button
           ><button data-tab="rates">Taxas equivalentes</button
-          ><button data-tab="reserve">Reserva de emergência</button>
+          ><button data-tab="reserve">Reserva de emergência</button
+          ><button data-tab="fianca">Seguro fiança</button>
         </nav>
         <main>
           <section class="panel active" id="compound">
@@ -1127,6 +1128,79 @@
               </div>
             </div>
           </section>
+
+        <section class="panel" id="fianca">
+          <div class="hero">
+            <h2>Seguro fiança locatícia</h2>
+            <p>Estime o prêmio para pessoa física ou jurídica com taxa configurável.</p>
+          </div>
+          <div class="grid">
+            <div class="card">
+              <h3>Dados da locação</h3>
+              <div class="tip">
+                Esta é uma simulação educacional. As taxas iniciais são parâmetros ilustrativos e
+                editáveis; a proposta efetiva depende da seguradora, das coberturas e da análise de risco.
+              </div>
+              <div class="fields">
+                <div class="field">
+                  <label>Modalidade de contrato</label>
+                  <select id="sfTipo">
+                    <option value="pf">Pessoa física</option>
+                    <option value="pj">Pessoa jurídica</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Prazo do contrato (meses)</label>
+                  <input id="sfPrazo" type="number" min="1" max="120" step="1" />
+                </div>
+                <div class="field">
+                  <label>Aluguel mensal sem adicionais (R$)</label>
+                  <input id="sfAluguel" type="text" inputmode="decimal" />
+                </div>
+                <div class="field">
+                  <label>Condomínio mensal (R$)</label>
+                  <input id="sfCondominio" type="text" inputmode="decimal" />
+                </div>
+                <div class="field">
+                  <label>IPTU mensal ou rateado (R$)</label>
+                  <input id="sfIPTU" type="text" inputmode="decimal" />
+                </div>
+                <div class="field">
+                  <label>Outros encargos mensais (R$)</label>
+                  <input id="sfOutros" type="text" inputmode="decimal" />
+                </div>
+                <div class="field">
+                  <label>Taxa anual estimada (%)</label>
+                  <input id="sfTaxa" type="number" min="0.01" max="100" step="0.01" value="12" />
+                </div>
+                <div class="field">
+                  <label>Pagamento anual / parcelas / a vista</label>
+                  <select id="sfPagamento">
+                    <option value="12">12 parcelas</option>
+                    <option value="1">Parcela anual</option>
+                  </select>
+                </div>
+              </div>
+              <div class="actions">
+                <button class="primary" type="button" onclick="solveFianca()">Calcular seguro fiança</button>
+                <button class="secondary" type="button" onclick="clearCalculator('fianca')">Limpar cálculo</button>
+              </div>
+              <div class="error" id="sfErr" aria-live="polite"></div>
+            </div>
+            <div class="card">
+              <h3>Resultado estimado</h3>
+              <div class="stats">
+                <div class="stat"><span>Encargo mensal</span><strong id="sfR1">R$ 0,00</strong></div>
+                <div class="stat"><span>Prêmio anual</span><strong id="sfR2">R$ 0,00</strong></div>
+                <div class="stat"><span>Parcela estimada</span><strong id="sfR3">R$ 0,00</strong></div>
+                <div class="stat"><span>Custo no contrato</span><strong id="sfR4">R$ 0,00</strong></div>
+              </div>
+              <div class="formula" id="sfFormula">
+                Prêmio anual = (aluguel + condomínio + IPTU + outros encargos) × 12 × taxa anual.
+              </div>
+            </div>
+          </div>
+        </section>
         </main>
       </div>
       <div
@@ -1150,7 +1224,7 @@
         </div>
       </div>
       <div class="footer">
-        Ferramenta educacional. Não inclui impostos, tarifas, seguros ou demais componentes do CET.
+        Ferramenta educacional. Resultados são estimativas e não constituem proposta, contratação ou aprovação de crédito/seguro.
       </div>
     </div>
     <script>
@@ -1178,6 +1252,10 @@
         "reE",
         "reP",
         "reA",
+        "sfAluguel",
+        "sfCondominio",
+        "sfIPTU",
+        "sfOutros",
       ]);
       const parseBR = (value) => {
         if (value === null || value === undefined || value === "") return 0;
@@ -1298,6 +1376,7 @@
         goal: ["goF", "goP", "goA", "goI", "goN"],
         rates: ["rtD", "rtM", "rtA"],
         reserve: ["reE", "reC", "reP", "reA", "reN"],
+        fianca: ["sfAluguel", "sfCondominio", "sfIPTU", "sfOutros", "sfTaxa", "sfPrazo"],
       };
       function clearCalculatedMarkers(panelName) {
         const panel = $(panelName);
@@ -1378,7 +1457,8 @@
         return `<div class="result-callout">${label}: ${value}</div>`;
       }
       function formulaPage(title, formula, steps, result, note = "") {
-        return `<div class="formula-box">${formula}</div><ol class="calc-steps">${steps.map((x) => `<li>${x}</li>`).join("")}</ol>${result}${note ? `<div class="formula-warning">${note}</div>` : ""}`;
+        const safeSteps = Array.isArray(steps) ? steps : [];
+        return `<div class="formula-box">${formula}</div><ol class="calc-steps">${safeSteps.map((x) => `<li>${x}</li>`).join("")}</ol>${result}${note ? `<div class="formula-warning">${note}</div>` : ""}`;
       }
       function showFormula(name) {
         const saved = lastCalculation[name];
@@ -1633,6 +1713,12 @@
           error: "pfErr",
           table: "pfTable",
         },
+        sac: {
+          inputs: ["scV", "scD", "scP", "scI", "scN", "scM"],
+          results: { scR1: "R$ 0,00", scR2: "R$ 0,00", scR3: "R$ 0,00", scR4: "R$ 0,00" },
+          error: "scErr",
+          table: "scTable",
+        },
         installment: {
           inputs: ["paP", "paI", "paN", "paM"],
           results: { paR1: "R$ 0,00", paR2: "R$ 0,00", paR3: "0%", paR4: "0%" },
@@ -1652,6 +1738,12 @@
           inputs: ["rtD", "rtM", "rtA"],
           results: { rtR1: "0%", rtR2: "0%", rtR3: "0%", rtR4: "1,0000" },
           error: "rtErr",
+        },
+
+        fianca: {
+          inputs: ["sfAluguel", "sfCondominio", "sfIPTU", "sfOutros", "sfTaxa", "sfPrazo"],
+          results: { sfR1: "R$ 0,00", sfR2: "R$ 0,00", sfR3: "R$ 0,00", sfR4: "R$ 0,00" },
+          error: "sfErr",
         },
         reserve: {
           inputs: ["reE", "reC", "reP", "reA", "reN", "reI"],
@@ -2149,6 +2241,55 @@
         $("reR4").textContent = N + " meses";
       }
 
+
+      function solveFianca() {
+        const aluguel = num("sfAluguel"),
+          condominio = num("sfCondominio"),
+          iptu = num("sfIPTU"),
+          outros = num("sfOutros"),
+          taxaPercentual = num("sfTaxa"),
+          prazo = Math.round(num("sfPrazo")),
+          parcelasAno = Number($("sfPagamento").value);
+
+        if (!Number.isFinite(aluguel) || aluguel <= 0) {
+          error("sfErr", "Informe um aluguel maior que zero.");
+          return;
+        }
+        if ([condominio, iptu, outros].some((v) => !Number.isFinite(v) || v < 0)) {
+          error("sfErr", "Condomínio, IPTU e outros encargos devem ser valores não negativos.");
+          return;
+        }
+        if (!Number.isFinite(taxaPercentual) || taxaPercentual <= 0 || taxaPercentual > 100) {
+          error("sfErr", "Informe uma taxa anual maior que 0% e de até 100%.");
+          return;
+        }
+        if (!Number.isFinite(prazo) || prazo < 1 || prazo > 120) {
+          error("sfErr", "Informe um prazo entre 1 e 120 meses.");
+          return;
+        }
+
+        const encargoMensal = aluguel + condominio + iptu + outros,
+          baseAnual = encargoMensal * 12,
+          premioAnual = baseAnual * (taxaPercentual / 100),
+          parcela = premioAnual / parcelasAno,
+          custoContrato = (premioAnual / 12) * prazo;
+
+        error("sfErr", "");
+        $("sfR1").textContent = money(encargoMensal);
+        $("sfR2").textContent = money(premioAnual);
+        $("sfR3").textContent = money(parcela);
+        $("sfR4").textContent = money(custoContrato);
+        $("sfFormula").textContent =
+          `Base anual: ${money(encargoMensal)} × 12 = ${money(baseAnual)}. ` +
+          `Prêmio anual: ${money(baseAnual)} × ${percent(taxaPercentual)} = ${money(premioAnual)}. ` +
+          `Estimativa proporcional para ${prazo} meses: ${money(custoContrato)}.`;
+      }
+
+      $("sfTipo").addEventListener("change", () => {
+        $("sfTaxa").value = $("sfTipo").value === "pf" ? "12" : "15";
+        error("sfErr", "Taxa ilustrativa atualizada. Você pode editá-la antes de calcular.");
+      });
+
       /* ===== Handlers de formatação monetária (foco/blur + filtro de caracteres) ===== */
       MONETARY_IDS.forEach((id) => {
         const el = $(id);
@@ -2162,6 +2303,5 @@
         });
       });
     </script>
-    <script src="deepseek-panel.js"></script>
   </body>
 </html>
